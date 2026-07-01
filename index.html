@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Kategori Produk Menggunakan Binary Tree</title>
+  <style>
+    :root {
+      --pink-50: #fff1f7;
+      --pink-100: #ffe3ef;
+      --pink-300: #ff8fbd;
+      --pink-500: #ec4899;
+      --pink-600: #db2777;
+      --rose-700: #be185d;
+      --plum-900: #4a1230;
+      --ink: #2a1020;
+      --muted: #7e5b6e;
+      --white: #ffffff;
+      --glass: rgba(255, 255, 255, 0.72);
+      --line: rgba(255, 255, 255, 0.58);
+      --shadow: 0 24px 70px rgba(190, 24, 93, 0.22);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255, 143, 189, 0.45), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.28), transparent 28%),
+        linear-gradient(135deg, #fff4fa 0%, #ffd3e7 45%, #f9a8d4 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .page {
+      min-height: 100vh;
+      animation: riseIn 0.55s ease both;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-page {
+      display: grid;
+      place-items: center;
+      padding: 26px;
+    }
+
+    .login-shell {
+      width: min(1020px, 100%);
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.42);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+    }
+
+    .login-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 22px;
+      min-height: 420px;
+      padding: 46px;
+      color: white;
+      background:
+        linear-gradient(rgba(74, 18, 48, 0.16), rgba(74, 18, 48, 0.42)),
+        linear-gradient(145deg, #ff4fa3, #f472b6 52%, #be185d);
+      isolation: isolate;
+    }
+
+    .login-visual::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 8px;
+      z-index: -1;
+    }
+
+    .brand-mark {
+      position: absolute;
+      top: 38px;
+      left: 46px;
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #be185d;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 16px 32px rgba(74, 18, 48, 0.18);
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .login-visual h1 {
+      max-width: 520px;
+      font-size: clamp(2.1rem, 5vw, 4.4rem);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .login-visual p {
+      max-width: 520px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.03rem;
+      line-height: 1.7;
+    }
+
+    .login-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(28px, 6vw, 54px);
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(18px);
+    }
+
+    .eyebrow {
+      color: var(--pink-600);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .login-card h2,
+    .section-title h2 {
+      margin-top: 10px;
+      color: var(--plum-900);
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .login-card .subcopy,
+    .section-title p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--plum-900);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid rgba(236, 72, 153, 0.22);
+      border-radius: 8px;
+      outline: 0;
+      padding: 13px 14px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.86);
+      transition: border 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .field textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--pink-500);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn,
+    .ghost-btn,
+    .danger-btn,
+    .nav-btn {
+      min-height: 44px;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 800;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .primary-btn {
+      color: white;
+      background: linear-gradient(135deg, #ff5aa5, #ec4899 48%, #be185d);
+      box-shadow: 0 16px 36px rgba(219, 39, 119, 0.3);
+    }
+
+    .primary-btn:hover,
+    .danger-btn:hover,
+    .ghost-btn:hover,
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .ghost-btn {
+      color: var(--pink-600);
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(236, 72, 153, 0.18);
+    }
+
+    .danger-btn {
+      color: white;
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.22);
+    }
+
+    .error-box {
+      min-height: 22px;
+      color: #be123c;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .login-hint {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+      padding: 18px;
+      gap: 18px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .app-logo span {
+      width: 45px;
+      height: 45px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      color: white;
+      background: linear-gradient(135deg, #ff5aa5, #be185d);
+      font-weight: 900;
+    }
+
+    .app-logo strong {
+      display: block;
+      color: var(--plum-900);
+      font-size: 1.02rem;
+      line-height: 1.25;
+    }
+
+    .nav-menu {
+      display: grid;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      color: var(--plum-900);
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid transparent;
+      text-align: left;
+    }
+
+    .nav-btn.active {
+      color: white;
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      box-shadow: 0 16px 34px rgba(219, 39, 119, 0.24);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .user-pill {
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--plum-900);
+      background: rgba(255, 255, 255, 0.66);
+      font-weight: 800;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topbar,
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.64);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+    }
+
+    .topbar h1 {
+      color: var(--plum-900);
+      font-size: clamp(1.65rem, 3vw, 2.55rem);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 18px;
+      border: 1px solid rgba(236, 72, 153, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: 0 14px 38px rgba(190, 24, 93, 0.1);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--pink-600);
+      font-size: 1.7rem;
+    }
+
+    .panel {
+      padding: clamp(18px, 3vw, 28px);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .product-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .product-form .wide {
+      grid-column: 1 / -1;
+    }
+
+    .image-preview {
+      width: 100%;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px dashed rgba(236, 72, 153, 0.38);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.58);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      max-height: 320px;
+      object-fit: cover;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      grid-column: 1 / -1;
+      margin-top: 4px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      overflow: hidden;
+      border: 1px solid rgba(236, 72, 153, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 16px 42px rgba(190, 24, 93, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 24px 56px rgba(190, 24, 93, 0.2);
+    }
+
+    .product-photo {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #ffe3ef, #f9a8d4);
+      object-fit: cover;
+    }
+
+    .product-body {
+      display: grid;
+      gap: 9px;
+      padding: 16px;
+    }
+
+    .product-body h3 {
+      color: var(--plum-900);
+      font-size: 1.08rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .tag {
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--pink-600);
+      background: var(--pink-100);
+      font-size: 0.78rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .price {
+      color: var(--rose-700);
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .description {
+      min-height: 44px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .tree-layout {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .tree-stage {
+      min-height: 360px;
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid rgba(236, 72, 153, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .tree ul {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      min-width: max-content;
+      padding-top: 28px;
+    }
+
+    .tree li {
+      position: relative;
+      list-style: none;
+      padding: 28px 10px 0;
+      text-align: center;
+    }
+
+    .tree li::before,
+    .tree li::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 50%;
+      width: 50%;
+      height: 28px;
+      border-top: 2px solid rgba(219, 39, 119, 0.25);
+    }
+
+    .tree li::after {
+      right: auto;
+      left: 50%;
+      border-left: 2px solid rgba(219, 39, 119, 0.25);
+    }
+
+    .tree li:only-child::before,
+    .tree li:only-child::after {
+      display: none;
+    }
+
+    .tree li:first-child::before,
+    .tree li:last-child::after {
+      border: 0 none;
+    }
+
+    .tree li:last-child::before {
+      border-right: 2px solid rgba(219, 39, 119, 0.25);
+      border-radius: 0 8px 0 0;
+    }
+
+    .tree li:first-child::after {
+      border-radius: 8px 0 0 0;
+    }
+
+    .tree ul ul::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 0;
+      height: 28px;
+      border-left: 2px solid rgba(219, 39, 119, 0.25);
+    }
+
+    .tree-node {
+      display: inline-grid;
+      gap: 4px;
+      min-width: 148px;
+      padding: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.2);
+      border-radius: 8px;
+      color: var(--plum-900);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 227, 239, 0.9));
+      box-shadow: 0 12px 28px rgba(190, 24, 93, 0.13);
+    }
+
+    .tree-node strong {
+      color: var(--pink-600);
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .tree-node span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      word-break: break-word;
+    }
+
+    .traversal-box,
+    .search-result,
+    .empty-state {
+      border: 1px solid rgba(236, 72, 153, 0.14);
+      border-radius: 8px;
+      padding: 16px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.58);
+      line-height: 1.6;
+    }
+
+    .traversal-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .traversal-item strong {
+      display: block;
+      color: var(--plum-900);
+      margin-bottom: 5px;
+    }
+
+    .search-tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      max-width: min(360px, calc(100vw - 36px));
+      padding: 14px 16px;
+      border-radius: 8px;
+      color: white;
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      box-shadow: 0 18px 46px rgba(190, 24, 93, 0.32);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      font-weight: 800;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 920px) {
+      .login-shell,
+      .dashboard,
+      .tree-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard {
+        padding: 12px;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .nav-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .login-page {
+        padding: 12px;
+      }
+
+      .login-visual {
+        padding: 96px 24px 28px;
+      }
+
+      .brand-mark {
+        left: 24px;
+      }
+
+      .topbar,
+      .section-title,
+      .search-tools {
+        align-items: stretch;
+        flex-direction: column;
+        grid-template-columns: 1fr;
+      }
+
+      .product-form,
+      .metric-row,
+      .nav-menu {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-btn,
+      .ghost-btn,
+      .danger-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginPage" class="page login-page">
+    <div class="login-shell">
+      <div class="login-visual">
+        <div class="brand-mark">MEY</div>
+        <h1>Sistem Kategori Produk Menggunakan Binary Tree</h1>
+        <p>Kelola produk, susun kategori, cari data, dan lihat traversal struktur pohon dalam satu dashboard elegan.</p>
+      </div>
+
+      <div class="login-card">
+        <span class="eyebrow">Login Sistem</span>
+        <h2>Masuk ke Dashboard</h2>
+        <p class="subcopy">Gunakan akun demo untuk membuka aplikasi kategori produk.</p>
+
+        <form id="loginForm" class="form-grid">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" type="text" autocomplete="username" placeholder="Masukkan username">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password">
+          </div>
+          <p id="loginError" class="error-box" aria-live="polite"></p>
+          <button class="primary-btn" type="submit">Login</button>
+          <p class="login-hint">Akun demo: <strong>Mey</strong> dengan password <strong>mey123</strong></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashboardPage" class="page dashboard hidden">
+    <aside class="sidebar">
+      <div class="app-logo">
+        <span>BT</span>
+        <strong>Sistem Kategori Produk Binary Tree</strong>
+      </div>
+
+      <nav class="nav-menu" aria-label="Menu dashboard">
+        <button class="nav-btn active" data-view="addView" type="button">Tambah Produk</button>
+        <button class="nav-btn" data-view="productsView" type="button">Data Produk</button>
+        <button class="nav-btn" data-view="treeView" type="button">Binary Tree</button>
+        <button class="nav-btn" data-view="searchView" type="button">Pencarian</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill" id="activeUser">Admin</div>
+        <button id="logoutBtn" class="danger-btn" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Dashboard</span>
+          <h1>Sistem Kategori Produk Binary Tree</h1>
+        </div>
+        <button id="quickAddBtn" class="primary-btn" type="button">Tambah Produk</button>
+      </header>
+
+      <section class="metric-row" aria-label="Ringkasan produk">
+        <div class="metric">
+          <span>Total Produk</span>
+          <strong id="totalProducts">0</strong>
+        </div>
+        <div class="metric">
+          <span>Total Kategori</span>
+          <strong id="totalCategories">0</strong>
+        </div>
+        <div class="metric">
+          <span>Node Root</span>
+          <strong id="rootNode">-</strong>
+        </div>
+        <div class="metric">
+          <span>Nilai Stok</span>
+          <strong id="totalValue">Rp0</strong>
+        </div>
+      </section>
+
+      <section id="addView" class="panel content-view">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Insert Node</span>
+            <h2>Tambah Produk</h2>
+            <p>Produk baru akan dimasukkan ke Binary Tree berdasarkan ID produk.</p>
+          </div>
+        </div>
+
+        <form id="productForm" class="product-form">
+          <div class="field">
+            <label for="productName">Nama Produk</label>
+            <input id="productName" type="text" placeholder="Contoh: Lip Tint Sakura" required>
+          </div>
+          <div class="field">
+            <label for="productCategory">Kategori Produk</label>
+            <input id="productCategory" type="text" placeholder="Contoh: Kosmetik" required>
+          </div>
+          <div class="field">
+            <label for="productPrice">Harga</label>
+            <input id="productPrice" type="number" min="0" placeholder="Contoh: 85000" required>
+          </div>
+          <div class="field">
+            <label for="productImage">Upload Gambar Produk</label>
+            <input id="productImage" type="file" accept="image/*" required>
+          </div>
+          <div class="field wide">
+            <label for="productDescription">Deskripsi</label>
+            <textarea id="productDescription" placeholder="Tulis deskripsi singkat produk" required></textarea>
+          </div>
+          <div class="field wide">
+            <label>Preview Foto</label>
+            <div id="imagePreview" class="image-preview">Belum ada gambar dipilih</div>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit">Simpan Produk</button>
+            <button id="resetFormBtn" class="ghost-btn" type="button">Reset Form</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="productsView" class="panel content-view hidden">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Data Produk</span>
+            <h2>Card Produk</h2>
+            <p>Data tersimpan otomatis di localStorage dan tetap tersedia setelah halaman dimuat ulang.</p>
+          </div>
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <section id="treeView" class="panel content-view hidden">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Binary Tree</span>
+            <h2>Visualisasi dan Traversal</h2>
+            <p>Setiap node berisi ID, kategori, produk, harga, deskripsi, dan foto produk.</p>
+          </div>
+          <button id="refreshTreeBtn" class="ghost-btn" type="button">Refresh Tree</button>
+        </div>
+
+        <div class="tree-layout">
+          <div id="treeStage" class="tree-stage tree"></div>
+          <div class="traversal-box">
+            <div class="traversal-list">
+              <div class="traversal-item">
+                <strong>Inorder Traversal</strong>
+                <span id="inorderOutput">-</span>
+              </div>
+              <div class="traversal-item">
+                <strong>Preorder Traversal</strong>
+                <span id="preorderOutput">-</span>
+              </div>
+              <div class="traversal-item">
+                <strong>Postorder Traversal</strong>
+                <span id="postorderOutput">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="searchView" class="panel content-view hidden">
+        <div class="section-title">
+          <div>
+            <span class="eyebrow">Search Node</span>
+            <h2>Pencarian Produk</h2>
+            <p>Cari produk berdasarkan nama, kategori, atau ID produk.</p>
+          </div>
+        </div>
+        <div class="search-tools">
+          <div class="field">
+            <label for="searchInput">Kata Kunci</label>
+            <input id="searchInput" type="text" placeholder="Ketik nama produk, kategori, atau ID">
+          </div>
+          <button id="searchBtn" class="primary-btn" type="button">Cari</button>
+        </div>
+        <div id="searchResult" class="result-grid"></div>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    class ProductNode {
+      constructor(product) {
+        this.product = product;
+        this.left = null;
+        this.right = null;
+      }
+    }
+
+    class ProductBinaryTree {
+      constructor() {
+        this.root = null;
+      }
+
+      insert(product) {
+        const node = new ProductNode(product);
+        if (!this.root) {
+          this.root = node;
+          return;
+        }
+        this.insertNode(this.root, node);
+      }
+
+      insertNode(current, node) {
+        if (node.product.id < current.product.id) {
+          if (!current.left) {
+            current.left = node;
+          } else {
+            this.insertNode(current.left, node);
+          }
+        } else if (!current.right) {
+          current.right = node;
+        } else {
+          this.insertNode(current.right, node);
+        }
+      }
+
+      searchById(id) {
+        return this.searchNode(this.root, Number(id));
+      }
+
+      searchNode(current, id) {
+        if (!current) return null;
+        if (current.product.id === id) return current.product;
+        if (id < current.product.id) return this.searchNode(current.left, id);
+        return this.searchNode(current.right, id);
+      }
+
+      inorder(node = this.root, result = []) {
+        if (node) {
+          this.inorder(node.left, result);
+          result.push(node.product);
+          this.inorder(node.right, result);
+        }
+        return result;
+      }
+
+      preorder(node = this.root, result = []) {
+        if (node) {
+          result.push(node.product);
+          this.preorder(node.left, result);
+          this.preorder(node.right, result);
+        }
+        return result;
+      }
+
+      postorder(node = this.root, result = []) {
+        if (node) {
+          this.postorder(node.left, result);
+          this.postorder(node.right, result);
+          result.push(node.product);
+        }
+        return result;
+      }
+    }
+
+    const STORAGE_PRODUCTS = "bt_products";
+    const STORAGE_SESSION = "bt_session";
+    const VALID_USERNAME = "mey";
+    const VALID_PASSWORD = "mey123";
+
+    let products = [];
+    let tree = new ProductBinaryTree();
+    let selectedImage = "";
+
+    const loginPage = document.getElementById("loginPage");
+    const dashboardPage = document.getElementById("dashboardPage");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const activeUser = document.getElementById("activeUser");
+    const productForm = document.getElementById("productForm");
+    const productImage = document.getElementById("productImage");
+    const imagePreview = document.getElementById("imagePreview");
+    const productGrid = document.getElementById("productGrid");
+    const treeStage = document.getElementById("treeStage");
+    const searchInput = document.getElementById("searchInput");
+    const searchResult = document.getElementById("searchResult");
+    const toast = document.getElementById("toast");
+
+    document.addEventListener("DOMContentLoaded", initApp);
+
+    function initApp() {
+      products = loadProducts();
+      rebuildTree();
+      bindEvents();
+      updateDashboard();
+      renderProducts();
+      renderTree();
+
+      const session = JSON.parse(localStorage.getItem(STORAGE_SESSION) || "null");
+      if (session && session.loggedIn) {
+        showDashboard(session.username);
+      }
+    }
+
+    function bindEvents() {
+      loginForm.addEventListener("submit", handleLogin);
+      logoutBtn.addEventListener("click", handleLogout);
+      productForm.addEventListener("submit", handleProductSubmit);
+      productImage.addEventListener("change", handleImageUpload);
+      document.getElementById("resetFormBtn").addEventListener("click", resetProductForm);
+      document.getElementById("refreshTreeBtn").addEventListener("click", function () {
+        rebuildTree();
+        renderTree();
+        showToast("Binary Tree diperbarui.");
+      });
+      document.getElementById("searchBtn").addEventListener("click", handleSearch);
+      searchInput.addEventListener("input", handleSearch);
+      document.getElementById("quickAddBtn").addEventListener("click", function () {
+        switchView("addView");
+      });
+
+      document.querySelectorAll(".nav-btn[data-view]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          switchView(button.dataset.view);
+        });
+      });
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+        loginError.textContent = "";
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify({ loggedIn: true, username: username }));
+        showToast("Login berhasil. Selamat datang!");
+        setTimeout(function () {
+          showDashboard(username);
+        }, 360);
+      } else {
+        loginError.textContent = "Username atau password salah.";
+        loginForm.animate(
+          [
+            { transform: "translateX(0)" },
+            { transform: "translateX(-8px)" },
+            { transform: "translateX(8px)" },
+            { transform: "translateX(0)" }
+          ],
+          { duration: 260, easing: "ease" }
+        );
+      }
+    }
+
+    function showDashboard(username) {
+      activeUser.textContent = "Halo, " + username;
+      loginPage.classList.add("hidden");
+      dashboardPage.classList.remove("hidden");
+      dashboardPage.animate(
+        [
+          { opacity: 0, transform: "scale(0.985)" },
+          { opacity: 1, transform: "scale(1)" }
+        ],
+        { duration: 420, easing: "ease-out" }
+      );
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_SESSION);
+      dashboardPage.classList.add("hidden");
+      loginPage.classList.remove("hidden");
+      passwordInput.value = "";
+      usernameInput.focus();
+      showToast("Logout berhasil.");
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        selectedImage = "";
+        imagePreview.textContent = "Belum ada gambar dipilih";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        selectedImage = reader.result;
+        imagePreview.innerHTML = '<img src="' + selectedImage + '" alt="Preview produk">';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleProductSubmit(event) {
+      event.preventDefault();
+      if (!selectedImage) {
+        showToast("Pilih gambar produk terlebih dahulu.");
+        return;
+      }
+
+      const product = {
+        id: Date.now(),
+        name: document.getElementById("productName").value.trim(),
+        category: document.getElementById("productCategory").value.trim(),
+        price: Number(document.getElementById("productPrice").value),
+        description: document.getElementById("productDescription").value.trim(),
+        image: selectedImage
+      };
+
+      products.push(product);
+      saveProducts();
+      rebuildTree();
+      renderProducts();
+      renderTree();
+      updateDashboard();
+      resetProductForm();
+      showToast("Produk berhasil ditambahkan ke Binary Tree.");
+      switchView("productsView");
+    }
+
+    function deleteProduct(id) {
+      const confirmed = confirm("Hapus produk ini?");
+      if (!confirmed) return;
+      products = products.filter(function (product) {
+        return product.id !== id;
+      });
+      saveProducts();
+      rebuildTree();
+      renderProducts();
+      renderTree();
+      handleSearch();
+      updateDashboard();
+      showToast("Produk berhasil dihapus.");
+    }
+
+    function loadProducts() {
+      const saved = localStorage.getItem(STORAGE_PRODUCTS);
+      if (!saved) return [];
+      try {
+        return JSON.parse(saved);
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+    }
+
+    function rebuildTree() {
+      tree = new ProductBinaryTree();
+      products.forEach(function (product) {
+        tree.insert(product);
+      });
+    }
+
+    function renderProducts() {
+      if (!products.length) {
+        productGrid.innerHTML = '<div class="empty-state">Belum ada produk. Tambahkan produk pertama dari menu Tambah Produk.</div>';
+        return;
+      }
+      productGrid.innerHTML = products.map(createProductCard).join("");
+      productGrid.querySelectorAll("[data-delete]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          deleteProduct(Number(button.dataset.delete));
+        });
+      });
+    }
+
+    function createProductCard(product) {
+      return [
+        '<article class="product-card">',
+        '<img class="product-photo" src="' + product.image + '" alt="' + escapeHtml(product.name) + '">',
+        '<div class="product-body">',
+        '<h3>' + escapeHtml(product.name) + '</h3>',
+        '<span class="tag">' + escapeHtml(product.category) + '</span>',
+        '<div class="price">' + formatRupiah(product.price) + '</div>',
+        '<p class="description">' + escapeHtml(product.description) + '</p>',
+        '<button class="danger-btn" type="button" data-delete="' + product.id + '">Hapus Produk</button>',
+        '</div>',
+        '</article>'
+      ].join("");
+    }
+
+    function renderTree() {
+      if (!tree.root) {
+        treeStage.innerHTML = '<div class="empty-state">Binary Tree masih kosong.</div>';
+      } else {
+        treeStage.innerHTML = '<ul>' + renderTreeNode(tree.root) + '</ul>';
+      }
+
+      document.getElementById("inorderOutput").textContent = formatTraversal(tree.inorder());
+      document.getElementById("preorderOutput").textContent = formatTraversal(tree.preorder());
+      document.getElementById("postorderOutput").textContent = formatTraversal(tree.postorder());
+    }
+
+    function renderTreeNode(node) {
+      if (!node) return "";
+      const hasChild = node.left || node.right;
+      return [
+        '<li>',
+        '<div class="tree-node">',
+        '<strong>ID ' + node.product.id + '</strong>',
+        '<span>' + escapeHtml(node.product.category) + '</span>',
+        '<span>' + escapeHtml(node.product.name) + '</span>',
+        '</div>',
+        hasChild ? '<ul>' + renderTreeNode(node.left) + renderTreeNode(node.right) + '</ul>' : "",
+        '</li>'
+      ].join("");
+    }
+
+    function handleSearch() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      if (!keyword) {
+        searchResult.innerHTML = '<div class="search-result">Masukkan kata kunci untuk mencari produk.</div>';
+        return;
+      }
+
+      const exactId = Number(keyword);
+      const exactNode = Number.isFinite(exactId) ? tree.searchById(exactId) : null;
+      const matches = products.filter(function (product) {
+        return product.name.toLowerCase().includes(keyword)
+          || product.category.toLowerCase().includes(keyword)
+          || String(product.id).includes(keyword);
+      });
+
+      if (exactNode && !matches.some(function (product) { return product.id === exactNode.id; })) {
+        matches.unshift(exactNode);
+      }
+
+      if (!matches.length) {
+        searchResult.innerHTML = '<div class="search-result">Produk tidak ditemukan.</div>';
+        return;
+      }
+
+      searchResult.innerHTML = matches.map(createProductCard).join("");
+      searchResult.querySelectorAll("[data-delete]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          deleteProduct(Number(button.dataset.delete));
+        });
+      });
+    }
+
+    function updateDashboard() {
+      const categories = new Set(products.map(function (product) {
+        return product.category.toLowerCase();
+      }));
+      const value = products.reduce(function (total, product) {
+        return total + Number(product.price || 0);
+      }, 0);
+
+      document.getElementById("totalProducts").textContent = products.length;
+      document.getElementById("totalCategories").textContent = categories.size;
+      document.getElementById("rootNode").textContent = tree.root ? String(tree.root.product.id).slice(-5) : "-";
+      document.getElementById("totalValue").textContent = formatCompactRupiah(value);
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".content-view").forEach(function (view) {
+        view.classList.toggle("hidden", view.id !== viewId);
+      });
+      document.querySelectorAll(".nav-btn[data-view]").forEach(function (button) {
+        button.classList.toggle("active", button.dataset.view === viewId);
+      });
+
+      const view = document.getElementById(viewId);
+      if (view) {
+        view.animate(
+          [
+            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 260, easing: "ease-out" }
+        );
+      }
+    }
+
+    function resetProductForm() {
+      productForm.reset();
+      selectedImage = "";
+      imagePreview.textContent = "Belum ada gambar dipilih";
+    }
+
+    function formatTraversal(list) {
+      if (!list.length) return "-";
+      return list.map(function (product) {
+        return product.name + " (ID " + product.id + ")";
+      }).join(" -> ");
+    }
+
+    function formatRupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(Number(value || 0));
+    }
+
+    function formatCompactRupiah(value) {
+      if (value >= 1000000) return "Rp" + (value / 1000000).toFixed(1).replace(".", ",") + " jt";
+      if (value >= 1000) return "Rp" + Math.round(value / 1000) + " rb";
+      return formatRupiah(value).replace(/\s/g, "");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
